@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>瑜伽工作室管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .tab {
+            padding: 12px 24px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        .tab.active {
+            background: white;
+            color: #667eea;
+        }
+        .tab:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        .tab.active:hover {
+            background: white;
+        }
+        .panel {
+            display: none;
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        .panel.active {
+            display: block;
+        }
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .panel-header h2 {
+            color: #333;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #229954;
+        }
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+        }
+        .btn-warning:hover {
+            background: #e67e22;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background: #f8f9fa;
+            color: #333;
+            font-weight: 600;
+        }
+        tr:hover {
+            background: #f8f9fa;
+        }
+        .badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .badge-low {
+            background: #fee;
+            color: #e74c3c;
+        }
+        .badge-normal {
+            background: #e8f5e9;
+            color: #27ae60;
+        }
+        .status-booked {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+        .status-cancelled {
+            background: #ffebee;
+            color: #c62828;
+        }
+        .status-checked_in {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-content h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 25px;
+        }
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+        .actions {
+            display: flex;
+            gap: 5px;
+        }
+        .actions .btn {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        .full {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧘 瑜伽工作室管理系统</h1>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="members">会员管理</button>
+            <button class="tab" data-tab="classes">课程安排</button>
+            <button class="tab" data-tab="bookings">预约管理</button>
+        </div>
+
+        <div class="panel active" id="members">
+            <div class="panel-header">
+                <h2>会员列表</h2>
+                <button class="btn btn-primary" onclick="openMemberModal()">+ 添加会员</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>昵称</th>
+                        <th>手机</th>
+                        <th>课时余额</th>
+                        <th>会员类型</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="membersTable"></tbody>
+            </table>
+        </div>
+
+        <div class="panel" id="classes">
+            <div class="panel-header">
+                <h2>课程安排</h2>
+                <button class="btn btn-primary" onclick="openClassModal()">+ 添加课程</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>课程名</th>
+                        <th>教练</th>
+                        <th>日期时间</th>
+                        <th>类型</th>
+                        <th>人数</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="classesTable"></tbody>
+            </table>
+        </div>
+
+        <div class="panel" id="bookings">
+            <div class="panel-header">
+                <h2>预约管理</h2>
+                <button class="btn btn-primary" onclick="openBookingModal()">+ 新增预约</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>会员</th>
+                        <th>课程</th>
+                        <th>状态</th>
+                        <th>预约时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="bookingsTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal" id="memberModal">
+        <div class="modal-content">
+            <h3 id="memberModalTitle">添加会员</h3>
+            <form id="memberForm">
+                <input type="hidden" id="memberId">
+                <div class="form-group">
+                    <label>昵称</label>
+                    <input type="text" id="memberNickname" required>
+                </div>
+                <div class="form-group">
+                    <label>手机</label>
+                    <input type="tel" id="memberPhone" required>
+                </div>
+                <div class="form-group">
+                    <label>课时余额</label>
+                    <input type="number" id="memberBalance" step="0.5" value="0">
+                </div>
+                <div class="form-group">
+                    <label>会员类型</label>
+                    <select id="memberType">
+                        <option value="按次">按次</option>
+                        <option value="月卡">月卡</option>
+                        <option value="年卡">年卡</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeMemberModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="classModal">
+        <div class="modal-content">
+            <h3 id="classModalTitle">添加课程</h3>
+            <form id="classForm">
+                <input type="hidden" id="classId">
+                <div class="form-group">
+                    <label>课程名</label>
+                    <input type="text" id="className" required>
+                </div>
+                <div class="form-group">
+                    <label>教练</label>
+                    <input type="text" id="classCoach" required>
+                </div>
+                <div class="form-group">
+                    <label>日期时间</label>
+                    <input type="datetime-local" id="classDateTime" required>
+                </div>
+                <div class="form-group">
+                    <label>类型</label>
+                    <select id="classType">
+                        <option value="基础">基础</option>
+                        <option value="流瑜伽">流瑜伽</option>
+                        <option value="阴瑜伽">阴瑜伽</option>
+                        <option value="热瑜伽">热瑜伽</option>
+                        <option value="私教">私教</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>最大人数</label>
+                    <input type="number" id="classMaxPeople" min="1" value="10">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeClassModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="bookingModal">
+        <div class="modal-content">
+            <h3>新增预约</h3>
+            <form id="bookingForm">
+                <div class="form-group">
+                    <label>选择会员</label>
+                    <select id="bookingMemberId" required></select>
+                </div>
+                <div class="form-group">
+                    <label>选择课程</label>
+                    <select id="bookingClassId" required></select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeBookingModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">确认预约</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let members = [];
+        let classes = [];
+        let bookings = [];
+
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab).classList.add('active');
+            });
+        });
+
+        async function loadMembers() {
+            const res = await fetch('/api/members');
+            members = await res.json();
+            renderMembers();
+        }
+
+        function renderMembers() {
+            const tbody = document.getElementById('membersTable');
+            tbody.innerHTML = members.map(m => `
+                <tr>
+                    <td>${m.id}</td>
+                    <td>${m.nickname}</td>
+                    <td>${m.phone}</td>
+                    <td>${m.balance}</td>
+                    <td>${m.member_type}</td>
+                    <td><span class="badge ${m.low_balance ? 'badge-low' : 'badge-normal'}">
+                        ${m.low_balance ? '余额不足' : '正常'}
+                    </span></td>
+                    <td class="actions">
+                        <button class="btn btn-primary" onclick="editMember(${m.id})">编辑</button>
+                        <button class="btn btn-danger" onclick="deleteMember(${m.id})">删除</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openMemberModal() {
+            document.getElementById('memberModalTitle').textContent = '添加会员';
+            document.getElementById('memberForm').reset();
+            document.getElementById('memberId').value = '';
+            document.getElementById('memberModal').classList.add('active');
+        }
+
+        function closeMemberModal() {
+            document.getElementById('memberModal').classList.remove('active');
+        }
+
+        function editMember(id) {
+            const m = members.find(x => x.id === id);
+            document.getElementById('memberModalTitle').textContent = '编辑会员';
+            document.getElementById('memberId').value = m.id;
+            document.getElementById('memberNickname').value = m.nickname;
+            document.getElementById('memberPhone').value = m.phone;
+            document.getElementById('memberBalance').value = m.balance;
+            document.getElementById('memberType').value = m.member_type;
+            document.getElementById('memberModal').classList.add('active');
+        }
+
+        async function deleteMember(id) {
+            if (!confirm('确定删除此会员吗？')) return;
+            await fetch(`/api/members/${id}`, { method: 'DELETE' });
+            loadMembers();
+        }
+
+        document.getElementById('memberForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('memberId').value;
+            const data = {
+                nickname: document.getElementById('memberNickname').value,
+                phone: document.getElementById('memberPhone').value,
+                balance: parseFloat(document.getElementById('memberBalance').value),
+                member_type: document.getElementById('memberType').value
+            };
+            if (id) {
+                await fetch(`/api/members/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+            } else {
+                await fetch('/api/members', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+            }
+            closeMemberModal();
+            loadMembers();
+        });
+
+        async function loadClasses() {
+            const res = await fetch('/api/classes');
+            classes = await res.json();
+            renderClasses();
+        }
+
+        function renderClasses() {
+            const tbody = document.getElementById('classesTable');
+            tbody.innerHTML = classes.map(c => {
+                const dt = new Date(c.date_time);
+                const isFull = c.booked >= c.max_people;
+                return `
+                <tr>
+                    <td>${c.id}</td>
+                    <td>${c.name}</td>
+                    <td>${c.coach}</td>
+                    <td>${dt.toLocaleString('zh-CN')}</td>
+                    <td>${c.type}</td>
+                    <td class="${isFull ? 'full' : ''}">${c.booked}/${c.max_people}</td>
+                    <td class="actions">
+                        <button class="btn btn-primary" onclick="editClass(${c.id})">编辑</button>
+                        <button class="btn btn-danger" onclick="deleteClass(${c.id})">删除</button>
+                    </td>
+                </tr>
+            `}).join('');
+        }
+
+        function openClassModal() {
+            document.getElementById('classModalTitle').textContent = '添加课程';
+            document.getElementById('classForm').reset();
+            document.getElementById('classId').value = '';
+            document.getElementById('classModal').classList.add('active');
+        }
+
+        function closeClassModal() {
+            document.getElementById('classModal').classList.remove('active');
+        }
+
+        function editClass(id) {
+            const c = classes.find(x => x.id === id);
+            document.getElementById('classModalTitle').textContent = '编辑课程';
+            document.getElementById('classId').value = c.id;
+            document.getElementById('className').value = c.name;
+            document.getElementById('classCoach').value = c.coach;
+            const dt = new Date(c.date_time);
+            const local = new Date(dt.getTime() - dt.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+            document.getElementById('classDateTime').value = local;
+            document.getElementById('classType').value = c.type;
+            document.getElementById('classMaxPeople').value = c.max_people;
+            document.getElementById('classModal').classList.add('active');
+        }
+
+        async function deleteClass(id) {
+            if (!confirm('确定删除此课程吗？')) return;
+            await fetch(`/api/classes/${id}`, { method: 'DELETE' });
+            loadClasses();
+        }
+
+        document.getElementById('classForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('classId').value;
+            const data = {
+                name: document.getElementById('className').value,
+                coach: document.getElementById('classCoach').value,
+                date_time: new Date(document.getElementById('classDateTime').value).toISOString(),
+                type: document.getElementById('classType').value,
+                max_people: parseInt(document.getElementById('classMaxPeople').value)
+            };
+            if (id) {
+                await fetch(`/api/classes/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+            } else {
+                await fetch('/api/classes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+            }
+            closeClassModal();
+            loadClasses();
+        });
+
+        async function loadBookings() {
+            const res = await fetch('/api/bookings');
+            bookings = await res.json();
+            renderBookings();
+        }
+
+        function renderBookings() {
+            const tbody = document.getElementById('bookingsTable');
+            tbody.innerHTML = bookings.map(b => {
+                const ct = new Date(b.create_time);
+                return `
+                <tr>
+                    <td>${b.id}</td>
+                    <td>${b.member_name}</td>
+                    <td>${b.class_name}</td>
+                    <td><span class="badge status-${b.status}">${statusText(b.status)}</span></td>
+                    <td>${ct.toLocaleString('zh-CN')}</td>
+                    <td class="actions">
+                        ${b.status === 'booked' ? `
+                            <button class="btn btn-warning" onclick="cancelBooking(${b.id})">取消</button>
+                            <button class="btn btn-success" onclick="checkinBooking(${b.id})">签到</button>
+                        ` : ''}
+                    </td>
+                </tr>
+            `}).join('');
+        }
+
+        function statusText(s) {
+            switch(s) {
+                case 'booked': return '已预约';
+                case 'cancelled': return '已取消';
+                case 'checked_in': return '已签到';
+                default: return s;
+            }
+        }
+
+        async function openBookingModal() {
+            await Promise.all([loadMembers(), loadClasses()]);
+            const memberSelect = document.getElementById('bookingMemberId');
+            memberSelect.innerHTML = members.map(m => 
+                `<option value="${m.id}">${m.nickname} (余额: ${m.balance})</option>`
+            ).join('');
+            const classSelect = document.getElementById('bookingClassId');
+            classSelect.innerHTML = classes.filter(c => c.booked < c.max_people).map(c => 
+                `<option value="${c.id}">${c.name} - ${new Date(c.date_time).toLocaleString('zh-CN')}</option>`
+            ).join('');
+            document.getElementById('bookingModal').classList.add('active');
+        }
+
+        function closeBookingModal() {
+            document.getElementById('bookingModal').classList.remove('active');
+        }
+
+        document.getElementById('bookingForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                member_id: parseInt(document.getElementById('bookingMemberId').value),
+                class_id: parseInt(document.getElementById('bookingClassId').value)
+            };
+            try {
+                const res = await fetch('/api/bookings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                if (!res.ok) throw new Error(await res.text());
+                closeBookingModal();
+                loadBookings();
+                loadMembers();
+                loadClasses();
+            } catch(err) {
+                alert(err.message);
+            }
+        });
+
+        async function cancelBooking(id) {
+            if (!confirm('确定取消此预约吗？课时将退还。')) return;
+            const b = bookings.find(x => x.id === id);
+            await fetch(`/api/bookings/cancel/${id}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ member_id: b.member_id })
+            });
+            loadBookings();
+            loadMembers();
+            loadClasses();
+        }
+
+        async function checkinBooking(id) {
+            if (!confirm('确认会员签到吗？')) return;
+            await fetch(`/api/bookings/checkin/${id}`, { method: 'POST' });
+            loadBookings();
+        }
+
+        loadMembers();
+        loadClasses();
+        loadBookings();
+    </script>
+</body>
+</html>
